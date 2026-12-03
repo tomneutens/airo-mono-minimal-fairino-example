@@ -134,6 +134,38 @@ Recommended motion command on controllers that keep stale fault state:
 python hello_fairino_minimal.py --ip-address 192.168.58.2 --do-motion --joint-index 4 --joint-delta-deg 10 --joint-speed 0.2 --reset-before-motion
 ```
 
+### C) Physical API test suite (`fairino_physical_tests.py`)
+
+This script runs hardware-level checks for multiple API calls with PASS/FAIL output.
+
+Run the default suite:
+
+```bash
+python fairino_physical_tests.py --ip-address 192.168.58.2 --reset-before-motion
+```
+
+Run selected tests only:
+
+```bash
+python fairino_physical_tests.py --ip-address 192.168.58.2 --tests state,fkik,joint --joint-index 4 --joint-delta-deg 10 --joint-speed 0.2 --reset-before-motion
+```
+
+Run with freedrive test included:
+
+```bash
+python fairino_physical_tests.py --ip-address 192.168.58.2 --tests state,freedrive --freedrive-seconds 8
+```
+
+Available tests:
+
+- `state`: read joints + TCP pose
+- `joint`: joint-space jog and return
+- `linear`: linear TCP jog in +Z and return
+- `fkik`: forward/inverse kinematics consistency check
+- `freedrive`: enter/exit drag-teach mode
+- `payload`: payload API call sanity test
+- `tcp-offset`: TCP offset API call sanity test
+
 ## 6) Safety notes
 
 - Clear the robot workspace before any motion.
@@ -152,3 +184,6 @@ python hello_fairino_minimal.py --ip-address 192.168.58.2 --do-motion --joint-in
 - `MoveJ returned error code 14` or `154`
   - Try `--reset-before-motion` on the minimal example.
   - Ensure the controller is in the correct remote/auto mode and no stale alarms are active.
+- Intermittent motion-related failures during physical tests
+  - Re-run with `--reset-before-motion` and a lower `--joint-speed`.
+  - Run one test at a time with `--tests state` or `--tests joint` to isolate the failing API call.
